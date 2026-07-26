@@ -78,9 +78,7 @@ export default function DashboardPage() {
               physics_report: raw.physics_report,
               shap_values: raw.shap_groups,
               is_overridden: raw.overridden,
-              location_name: raw.physics_report?.env_detail?.includes("geo jump") 
-                ? `VPN Node (${raw.physics_report.env_detail.match(/\d+/)?.[0] || 'Unknown'} km)`
-                : "US-East (Ashburn)",
+              location_name: raw.location_name || "Unknown",
             };
             
             setAlerts(prev => {

@@ -296,8 +296,9 @@ def _process_and_save_ingest(event_dict: Dict[str, Any], db: Session) -> Dict[st
         "source_node_id": event_dict["source_node_id"],
         "target_node_id": event_dict["target_node_id"],
         "active_jira_ticket": event_dict.get("active_jira_ticket", False),
-        "location_name": event_dict.get("location_name", "Unknown"),
         "entity_type": event_dict.get("entity_type", "user"),
+        "location_name": event_dict.get("location_name") or event_dict.get("location") or "Unknown",
+        "geo_distance_km": event_dict.get("geo_distance_km", 0.0),
     }
 
     return response_payload

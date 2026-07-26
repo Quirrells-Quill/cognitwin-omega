@@ -183,7 +183,7 @@ export default function SceneComponent() {
     fetchTopology();
 
     // ── SPAWN USER SHIP (ELEMENT 2 & 4 & 6) ──
-    const spawnSpaceship = (id: string, material: BABYLON.Material, entityType: string = "user") => {
+    const spawnSpaceship = (id: string, material: BABYLON.Material, entityType: string = "user", geoDistance: number = 0) => {
       if (userMeshes[id]) {
         userMeshes[id].material = material;
         return userMeshes[id];
@@ -199,10 +199,15 @@ export default function SceneComponent() {
       }
       
       ship.material = material;
+      
+      // Use geo_distance_km to place anomalous connections much farther away
+      const distanceFactor = geoDistance > 1000 ? Math.min(geoDistance / 10, 800) : 150;
+      const angle = Math.random() * Math.PI * 2;
+      
       ship.position = new BABYLON.Vector3(
-        (Math.random() - 0.5) * 300,
+        Math.cos(angle) * distanceFactor,
         100,
-        (Math.random() - 0.5) * 300
+        Math.sin(angle) * distanceFactor
       );
       
       ship.physicsImpostor = new BABYLON.PhysicsImpostor(
@@ -253,7 +258,14 @@ export default function SceneComponent() {
           
           const ghost = BABYLON.MeshBuilder.CreateCylinder(`ghost_${id}`, { diameterTop: 0, diameterBottom: 6, height: 12, tessellation: 4 }, scene);
           ghost.material = matGhost;
-          ghost.position = realShip.position.clone().add(new BABYLON.Vector3(15, 10, -10));
+          
+          // Ghost ship represents normal expected baseline, so it always spawns locally
+          const gAngle = Math.random() * Math.PI * 2;
+          ghost.position = new BABYLON.Vector3(
+            Math.cos(gAngle) * 150,
+            100,
+            Math.sin(gAngle) * 150
+          );
           ghost.physicsImpostor = new BABYLON.PhysicsImpostor(
             ghost, BABYLON.PhysicsImpostor.CylinderImpostor,
             { mass: frozenShips[id] ? 0 : 1, restitution: 0.1 }, scene
@@ -337,7 +349,8 @@ export default function SceneComponent() {
             const isBlocked = decision === "AUTO_BLOCK";
             const shipMat = isBlocked ? matCritical : (decision === "ABSTAIN_ESCALATE" ? matWarning : matNormal);
             
-            const ship = spawnSpaceship(src, shipMat, entityType);
+            const geoDistance = d.geo_distance_km || 0;
+            const ship = spawnSpaceship(src, shipMat, entityType, geoDistance);
             ship.metadata.currentTarget = tgt;
             
             spawnGhostShip(src, ship, isBlocked);
