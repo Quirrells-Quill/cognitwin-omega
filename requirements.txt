@@ -1,0 +1,18 @@
+# cognitwin-omega requirements
+# Pinned versions compatible with Python 3.11/3.12 and PyTorch 2.x (CPU)
+
+torch>=2.2.0,<2.5.0
+torch-geometric>=2.5.0
+
+scikit-learn>=1.3.0,<1.6.0
+hdbscan>=0.8.33
+shap>=0.44.0
+pandas>=2.0.0,<3.0.0
+numpy>=1.24.0,<2.0.0
+
+fastapi>=0.110.0
+uvicorn[standard]>=0.28.0
+pydantic>=2.6.0
+
+sqlalchemy>=2.0.0
+psycopg2-binary>=2.9.9
